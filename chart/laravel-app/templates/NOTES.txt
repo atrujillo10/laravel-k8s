@@ -1,0 +1,23 @@
+Laravel chart installed.
+
+Install command (release stored in same namespace as resources):
+  helm upgrade --install laravel ./chart/laravel-app \
+    --namespace {{ .Values.namespace }} --create-namespace
+
+Namespace: {{ .Release.Namespace }}
+Image:     {{ .Values.image.repository }}:{{ .Values.image.tag }}
+Replicas:  {{ .Values.replicaCount }} (HPA: {{ .Values.hpa.minReplicas }}-{{ .Values.hpa.maxReplicas }})
+
+Verify rollout:
+  kubectl -n {{ .Values.namespace }} rollout status deployment/laravel-app
+  kubectl -n {{ .Values.namespace }} get pods,svc,hpa
+
+Hit FPM directly (port-forward, FastCGI only — no HTTP):
+  kubectl -n {{ .Values.namespace }} port-forward svc/laravel-app 9000:9000
+
+Notes:
+  - HPA requires metrics-server in the cluster:
+      kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+  - The image speaks FastCGI on :9000, not HTTP. To expose the /health, /ready,
+    /info, /load-test endpoints externally, add an nginx sidecar or Ingress
+    controller that proxies HTTP -> FPM.

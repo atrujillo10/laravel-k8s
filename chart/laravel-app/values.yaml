@@ -1,0 +1,32 @@
+namespace: laravel-prod
+
+image:
+  repository: laravel-k8s
+  tag: dev
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+appKey: "base64:UjmSRi0nmeJdcz+TwSkwi7mCwU8W0AJAX62CNYz+0Kc="
+
+config:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  LOG_CHANNEL: stderr
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 9000
+
+hpa:
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
